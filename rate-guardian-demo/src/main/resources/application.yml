@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: rate-guardian-demo
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+
+rate-guardian:
+  key-prefix: demo
+  dashboard:
+    enabled: true
+    base-path: /rate-guardian/api
+    snapshot-interval-ms: 1000
+    allowed-origins:
+      - http://localhost:3000
+  circuit-breaker:
+    failure-rate-threshold: 50
+    sliding-window-size: 10
+    minimum-number-of-calls: 5
+    wait-duration-in-open-state: 5s
+    permitted-calls-in-half-open: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
