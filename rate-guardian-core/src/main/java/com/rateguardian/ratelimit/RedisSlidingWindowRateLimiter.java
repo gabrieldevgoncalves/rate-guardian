@@ -32,6 +32,10 @@ public class RedisSlidingWindowRateLimiter implements RateLimiter {
                         keyPrefix + ":metrics:blocked-keys"),
                 Long.toString(now), Long.toString(windowMillis), Long.toString(limit), key);
 
+        if (result == null || result.size() < 3) {
+            return new RateLimitResult(true, limit, 0L);
+        }
+
         boolean allowed = ((Number) result.get(0)).longValue() == 1L;
         long remaining = ((Number) result.get(1)).longValue();
         long retryAfter = ((Number) result.get(2)).longValue();

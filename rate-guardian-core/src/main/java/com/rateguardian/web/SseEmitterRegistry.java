@@ -20,10 +20,11 @@ public class SseEmitterRegistry {
     }
 
     public SseEmitter create() {
-        SseEmitter emitter = new SseEmitter(0L);
+        SseEmitter emitter = new SseEmitter(60_000L);
         emitters.add(emitter);
         emitter.onCompletion(() -> emitters.remove(emitter));
         emitter.onTimeout(() -> emitters.remove(emitter));
+        emitter.onError(ex -> emitters.remove(emitter));
         sendTo(emitter, snapshots.current());
         return emitter;
     }

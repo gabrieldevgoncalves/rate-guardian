@@ -18,6 +18,9 @@ public class RateGuardianProperties {
     }
 
     public void setKeyPrefix(String keyPrefix) {
+        if (keyPrefix == null || keyPrefix.isBlank()) {
+            throw new IllegalArgumentException("rate-guardian.key-prefix must not be blank");
+        }
         this.keyPrefix = keyPrefix;
     }
 
@@ -87,6 +90,9 @@ public class RateGuardianProperties {
         }
 
         public void setFailureRateThreshold(double failureRateThreshold) {
+            if (failureRateThreshold <= 0 || failureRateThreshold > 100) {
+                throw new IllegalArgumentException("rate-guardian.circuit-breaker.failure-rate-threshold must be in (0, 100]");
+            }
             this.failureRateThreshold = failureRateThreshold;
         }
 
@@ -95,6 +101,9 @@ public class RateGuardianProperties {
         }
 
         public void setSlidingWindowSize(int slidingWindowSize) {
+            if (slidingWindowSize < 2) {
+                throw new IllegalArgumentException("rate-guardian.circuit-breaker.sliding-window-size must be >= 2");
+            }
             this.slidingWindowSize = slidingWindowSize;
         }
 
@@ -103,6 +112,9 @@ public class RateGuardianProperties {
         }
 
         public void setMinimumNumberOfCalls(int minimumNumberOfCalls) {
+            if (minimumNumberOfCalls < 1) {
+                throw new IllegalArgumentException("rate-guardian.circuit-breaker.minimum-number-of-calls must be >= 1");
+            }
             this.minimumNumberOfCalls = minimumNumberOfCalls;
         }
 

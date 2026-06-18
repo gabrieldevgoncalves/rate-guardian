@@ -10,6 +10,7 @@ import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
+import org.springframework.expression.spel.SpelEvaluationException;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -28,7 +29,11 @@ public class SpelKeyResolver {
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
             context.setVariable("request", attributes.getRequest());
         }
-        Object value = expressions.computeIfAbsent(expression, parser::parseExpression).getValue(context);
-        return value == null ? fallback : value.toString();
+        try {
+            Object value = expressions.computeIfAbsent(expression, parser::parseExpression).getValue(context);
+            return value == null ? fallback : value.toString();
+        } catch (SpelEvaluationException ex) {
+            return fallback;
+        }
     }
 }

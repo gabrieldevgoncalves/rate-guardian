@@ -50,7 +50,14 @@ public class CircuitBreakerAspect implements Ordered {
     private Object invokeFallback(ProceedingJoinPoint joinPoint, String fallbackName) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Object target = joinPoint.getTarget();
-        Method fallback = target.getClass().getMethod(fallbackName, signature.getMethod().getParameterTypes());
+        Method fallback;
+        try {
+            fallback = target.getClass().getMethod(fallbackName, signature.getMethod().getParameterTypes());
+        } catch (NoSuchMethodException ex) {
+            throw new IllegalStateException(
+                    "Fallback method '" + fallbackName + "' not found on " + target.getClass().getSimpleName()
+                    + " with parameters matching " + signature.getMethod().getName(), ex);
+        }
         try {
             return fallback.invoke(target, joinPoint.getArgs());
         } catch (InvocationTargetException ex) {

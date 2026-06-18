@@ -52,6 +52,9 @@ public class RedisCircuitBreaker implements CircuitBreaker {
                 Long.toString(clock.millis()),
                 Long.toString(config.waitDurationInOpenState().toMillis()),
                 Integer.toString(config.permittedCallsInHalfOpen()));
+        if (result == null || result.size() < 2) {
+            return true;
+        }
         boolean allowed = ((Number) result.get(0)).longValue() == 1L;
         transitionTo(CircuitState.fromCode(((Number) result.get(1)).longValue()));
         return allowed;
@@ -75,7 +78,9 @@ public class RedisCircuitBreaker implements CircuitBreaker {
                 Integer.toString(config.minimumNumberOfCalls()),
                 Integer.toString(config.permittedCallsInHalfOpen()),
                 Long.toString(clock.millis()));
-        transitionTo(CircuitState.fromCode(code));
+        if (code != null) {
+            transitionTo(CircuitState.fromCode(code));
+        }
     }
 
     @Override
